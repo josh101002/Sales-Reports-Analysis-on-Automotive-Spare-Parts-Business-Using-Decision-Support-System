@@ -259,20 +259,19 @@ app.post('/api/sales', async (req, res) => {
             let processedCount = 0;
 
             for (const r of reports) {
-                // Create the sale record
                 await tx.sales_reports.create({
                     data: {
                         company_id: Number(r.company_id),
                         date: new Date(r.date),
-                        order_number: r.order_number,
-                        product_name: r.product_name,
-                        category: r.category,
-                        customer_type: r.customer_type || "Walk-in",
-                        quantity: Number(r.quantity),
+                        order_number: String(r.order_number).trim(), // Clean whitespace/carriage returns
+                        product_name: String(r.product_name).trim(),
+                        category: String(r.category).trim(),
+                        customer_type: (r.customer_type || "Walk-in").trim(),
+                        quantity: Math.floor(Number(r.quantity)), // Ensure it's a clean Integer
                         unit_price: Number(r.unit_price),
                         total_amount: Number(r.total_amount),
-                        payment_method: r.payment_method || "Cash",
-                        status: r.status || "Completed"
+                        payment_method: (r.payment_method || "Cash").trim(),
+                        status: (r.status || "Completed").trim()
                     }
                 });
 
@@ -314,6 +313,9 @@ app.post('/api/sales', async (req, res) => {
                 processedCount++;
             }
             return processedCount;
+        }, {
+            maxWait: 10000,
+            timeout: 60000
         });
 
         res.status(200).json({ count: result });
